@@ -1,6 +1,15 @@
 {
   "ideas": [
     {
+      "id": "phone-resale",
+      "icon": "📱",
+      "title": "旧手机回收估价",
+      "tagline": "换新机后旧手机值多少？四个渠道差价能到500+",
+      "status": "live",
+      "category": "生活工具",
+      "demoUrl": "demo-phone-resale/"
+    },
+    {
       "id": "repair-quote",
       "icon": "🔧",
       "title": "家电维修报价判断",

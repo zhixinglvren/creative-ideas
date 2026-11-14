@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>旧手机回收估价 - Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#eceff1;color:#333;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:24px 0;background:linear-gradient(135deg,#455a64,#263238);color:#fff;border-radius:16px;margin-bottom:16px}
+.header h1{font-size:22px;margin-bottom:4px}
+.header .sub{font-size:12px;opacity:.85;margin-top:4px;line-height:1.6}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:#666;margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:15px;outline:none}
+.field input:focus,.field select:focus{border-color:#455a64}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+.result{display:none;margin-top:16px}
+.result.show{display:block;animation:fadeUp .4s}
+.best-card{background:linear-gradient(135deg,#eceff1,#cfd8dc);border-radius:14px;padding:20px;text-align:center;margin-bottom:12px}
+.best-card .label{font-size:12px;color:#666}
+.best-card .big{font-size:32px;font-weight:800;color:#263238;margin:4px 0}
+.best-card .sub{font-size:11px;color:#777;line-height:1.6}
+.ch{background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #eee;border-left:4px solid #607d8b}
+.ch.best{border:2px solid #2e7d32;background:#f1f8e9;border-left-color:#2e7d32}
+.ch .c-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ch .c-name{font-weight:700;font-size:14px}
+.ch .c-price{font-weight:800;font-size:16px;color:#455a64}
+.ch.best .c-price{color:#2e7d32}
+.ch .c-desc{font-size:12px;color:#666;line-height:1.7}
+.ch .c-note{font-size:11px;color:#e65100;margin-top:5px;line-height:1.6}
+.badge{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;margin-left:5px;background:#2e7d32;color:#fff}
+.tip{font-size:12px;color:#666;background:#f5f5f5;border-radius:10px;padding:12px;line-height:1.85}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#455a64,#263238);color:#fff;margin-top:8px;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.footer{text-align:center;padding:24px 0;font-size:11px;color:#bbb}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><h1>📱 旧手机回收估价</h1><div class="sub">换新机后旧手机值多少钱？<br>四个渠道差价能到 500+</div></div>
+
+<div class="card"><h3>📋 手机信息</h3>
+<div class="row2">
+<div class="field"><label>品牌</label>
+<select id="brand">
+<option value="apple">苹果</option>
+<option value="huawei">华为</option>
+<option value="xiaomi">小米</option>
+<option value="oppo">OPPO</option>
+<option value="vivo">vivo</option>
+</select></div>
+<div class="field"><label>使用年限</label>
+<select id="age">
+<option value="1">1 年内</option>
+<option value="2" selected>1-2 年</option>
+<option value="3">2-3 年</option>
+<option value="4">3-4 年</option>
+<option value="5">4 年以上</option>
+</select></div>
+</div>
+<div class="row2">
+<div class="field"><label>存储容量</label>
+<select id="storage">
+<option value="128">128GB</option>
+<option value="256" selected>256GB</option>
+<option value="512">512GB</option>
+</select></div>
+<div class="field"><label>外观成色</label>
+<select id="condition">
+<option value="like_new">几乎全新（9.5 成）</option>
+<option value="good" selected>轻微使用痕迹（9 成）</option>
+<option value="worn">明显划痕（7-8 成）</option>
+<option value="broken_screen">屏幕碎裂</option>
+<option value="broken_more">屏幕碎+其他故障</option>
+</select></div>
+</div>
+</div>
+
+<button class="btn" onclick="calc()">💰 估价</button>
+
+<div class="result" id="result"></div>
+<div class="footer">旧手机回收估价 · Demo · 价格为参考区间，实际以平台检测后报价为准</div>
+</div>
+
+<script>
+// 基准价（按品牌使用2年、256G、9成新的参考二手价）
+var base={apple:1800,huawei:1100,xiaomi:750,oppo:650,vivo:650};
+// 年限系数
+var ageFactor={1:1.55,2:1.0,3:0.72,4:0.5,5:0.3};
+// 存储系数
+var storageFactor={128:0.9,256:1.0,512:1.18};
+// 成色系数
+var condFactor={like_new:1.12,good:1.0,worn:0.78,broken_screen:0.5,broken_more:0.3};
+
+function calc(){
+var brand=document.getElementById('brand').value;
+var age=document.getElementById('age').value;
+var storage=document.getElementById('storage').value;
+var cond=document.getElementById('condition').value;
+
+var fair=base[brand]*ageFactor[age]*storageFactor[storage]*condFactor[cond];
+
+// 四个渠道：官方以旧换新、专业回收平台、二手平台自售、线下手机店
+var channels=[
+{name:'🏪 品牌官方以旧换新',low:fair*0.75,high:fair*0.92,
+ desc:'换新机时直接抵扣，流程最省心，不用自己找买家。',
+ note:'价格通常不是最高，但换新叠加补贴时可能反超。查官网估价入口先试算。'},
+{name:'♻️ 专业回收平台',low:fair*0.8,high:fair*0.95,
+ desc:'爱回收、转转等，上门或到店检测，当场打款。',
+ note:'警惕"到手刀"：线上估价高、寄到后以"屏幕有划痕""电池健康度低"砍价 30-50%。建议到店当面检测。'},
+{name:'🤝 二手平台自售',low:fair*1.0,high:fair*1.35,
+ desc:'闲鱼、转转自售，价格最高但要自己拍照、沟通、发货。',
+ note:'防骗三条：只走平台交易不走私下转账、拒绝"验货后压价"的线下见面、留好发货视频。周期 1-3 周。'},
+{name:'📱 线下手机店回收',low:fair*0.65,high:fair*0.85,
+ desc:'楼下手机店直接收，最快捷。',
+ note:'压价最狠，适合急出手或机器有暗病不想扯皮的情况。'}
+];
+
+var sorted=[].concat(channels).sort(function(a,b){return b.high-a.high});
+var bestName=sorted[0].name;
+
+var h='';
+h+='<div class="best-card"><div class="label">📱 这台手机大概值</div><div class="big">¥'+Math.round(fair*0.8)+'~'+Math.round(fair*1.35)+'</div><div class="sub">按二手市场行情估算 · 具体看渠道和验机结果</div></div>';
+
+for(var i=0;i<channels.length;i++){
+var c=channels[i];
+var isBest=c.name===bestName;
+h+='<div class="ch'+(isBest?' best':'')+'">';
+h+='<div class="c-head"><span class="c-name">'+c.name+(isBest?'<span class="badge">价格最高</span>':'')+'</span><span class="c-price">¥'+Math.round(c.low)+'-'+Math.round(c.high)+'</span></div>';
+h+='<div class="c-desc">'+c.desc+'</div>';
+h+='<div class="c-note">⚠️ '+c.note+'</div>';
+h+='</div>';
+}
+
+h+='<div class="tip"><b>卖之前必做：彻底清除数据</b><br>光恢复出厂设置不够——旧系统可能存在残留。<br>正确顺序：<br>1️⃣ 退出所有账号（Apple ID / 华为账号 / 小米账号，不退出会被锁机）<br>2️⃣ 关闭"查找我的手机"<br>3️⃣ 备份需要的数据<br>4️⃣ 恢复出厂设置<br>5️⃣ <b>写入大文件填满存储再重置一次</b>（覆盖旧数据，防专业恢复）<br>6️⃣ 取出 SIM 卡和存储卡<br><br><b>其他要点</b>：<br>• 电池健康度低于 80% 会被明显压价，可先换电池再卖（成本 100-200，可能多卖 300+）<br>• 原包装盒、充电器齐全能多卖 50-150 元<br>• 屏幕碎不要自己换屏再卖——原装屏换副厂屏反而更不值钱<br>• 多平台同时估价，截图比价后再谈<br>• 店铺"当面回收加价"多为话术，实际以验机结论为准</div>';
+
+document.getElementById('result').innerHTML=h;
+document.getElementById('result').className='result show';
+}
+calc();
+</script>
+</body>
+</html>
