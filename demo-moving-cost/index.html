@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>搬家费用估算 - Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff8e1;color:#333;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:24px 0;background:linear-gradient(135deg,#ef6c00,#e65100);color:#fff;border-radius:16px;margin-bottom:16px}
+.header h1{font-size:22px;margin-bottom:4px}
+.header .sub{font-size:12px;opacity:.85;margin-top:4px;line-height:1.6}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:#666;margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:15px;outline:none}
+.field input:focus,.field select:focus{border-color:#ef6c00}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+.result{display:none;margin-top:16px}
+.result.show{display:block;animation:fadeUp .4s}
+.sum-card{background:linear-gradient(135deg,#fff8e1,#ffecb3);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px}
+.sum-card .label{font-size:12px;color:#666}
+.sum-card .big{font-size:32px;font-weight:800;color:#e65100;margin:4px 0}
+.sum-card .sub{font-size:11px;color:#888;line-height:1.6}
+.item{background:#fff;border-radius:12px;padding:13px;margin-bottom:8px;border-left:4px solid #ef6c00}
+.item .i-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.item .i-row .v{font-weight:700;color:#e65100}
+.item .i-note{font-size:11px;color:#999;margin-top:4px;line-height:1.6}
+.tip{font-size:12px;color:#666;background:#f5f5f5;border-radius:10px;padding:12px;line-height:1.85}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#ef6c00,#e65100);color:#fff;margin-top:8px;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.footer{text-align:center;padding:24px 0;font-size:11px;color:#bbb}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><h1>🚚 搬家费用估算</h1><div class="sub">搬家报价 300 最后收 1800？<br>先算清该花多少钱</div></div>
+
+<div class="card"><h3>📦 搬家情况</h3>
+<div class="row2">
+<div class="field"><label>搬家范围</label>
+<select id="range" onchange="calc()">
+<option value="same">同城 10 公里内</option>
+<option value="city" selected>同城 10-30 公里</option>
+<option value="long">跨城（100 公里+）</option>
+</select></div>
+<div class="field"><label>房屋户型</label>
+<select id="layout" onchange="calc()">
+<option value="1">一居 / 单间</option>
+<option value="2" selected>两居</option>
+<option value="3">三居</option>
+<option value="4">四居及以上</option>
+</select></div>
+</div>
+<div class="row2">
+<div class="field"><label>出发楼层</label>
+<select id="floorFrom" onchange="calc()">
+<option value="lift">有电梯</option>
+<option value="1">1-3 层无电梯</option>
+<option value="4">4-6 层无电梯</option>
+<option value="7">7 层以上无电梯</option>
+</select></div>
+<div class="field"><label>目的楼层</label>
+<select id="floorTo" onchange="calc()">
+<option value="lift">有电梯</option>
+<option value="1">1-3 层无电梯</option>
+<option value="4">4-6 层无电梯</option>
+<option value="7">7 层以上无电梯</option>
+</select></div>
+</div>
+<div class="row2">
+<div class="field"><label>大件家电数量（冰箱/洗衣机等）</label><input id="bigItems" type="number" value="2" min="0" max="10" onchange="calc()"></div>
+<div class="field"><label>需拆装家具（床/衣柜）</label>
+<select id="disasm" onchange="calc()"><option value="0">不需要</option><option value="1" selected>1-2 件</option><option value="2">3 件以上</option></select></div>
+</div>
+</div>
+
+<button class="btn" onclick="calc()">💰 估算费用</button>
+
+<div class="result" id="result"></div>
+<div class="footer">搬家费用估算 · Demo · 价格为市场参考区间，以实际报价为准</div>
+</div>
+
+<script>
+function calc(){
+var range=document.getElementById('range').value;
+var layout=parseInt(document.getElementById('layout').value)||2;
+var ff=document.getElementById('floorFrom').value;
+var ft=document.getElementById('floorTo').value;
+var big=parseInt(document.getElementById('bigItems').value)||0;
+var disasm=document.getElementById('disasm').value;
+
+// 基础车费+人工（按户型定车型）
+var base;
+if(layout<=1){base=[280,550];}       // 小面包车
+else if(layout<=2){base=[500,900];}  // 金杯/4.2米以下
+else{base=[800,1500];}               // 4.2米厢货
+
+if(range==='same'){base=[base[0]*0.85,base[1]*0.85];}
+else if(range==='long'){base=[base[0]*1.6+800,base[1]*1.6+2000];}
+
+// 楼层费（无电梯）
+function floorFee(v){
+if(v==='lift')return 0;
+if(v==='1')return 60;
+if(v==='4')return 150;
+return 300;
+}
+var floorTotal=floorFee(ff)+floorFee(ft);
+
+// 大件家电搬运费
+var bigFee=big*60;
+
+// 拆装家具费
+var disasmFee=disasm==='0'?0:(disasm==='1'?200:480);
+
+var low=base[0]+floorTotal+bigFee+disasmFee;
+var high=base[1]+floorTotal+bigFee+disasmFee;
+
+var h='';
+h+='<div class="sum-card"><div class="label">🚚 预计搬家费用</div><div class="big">¥'+low+'~'+high+'</div><div class="sub">含车费、人工、楼层、大件、拆装<br>不含：空调移机、贵重物品保价、超时费</div></div>';
+
+h+='<div class="item"><div class="i-row"><span>车费 + 人工（含 2 小时）</span><span class="v">¥'+base[0]+'-'+base[1]+'</span></div><div class="i-note">按户型配车型：一居小面包、两居金杯、三居以上厢货</div></div>';
+h+='<div class="item"><div class="i-row"><span>楼层费（无电梯）</span><span class="v">'+(floorTotal===0?'¥0（有电梯）':'¥'+floorTotal)+'</span></div><div class="i-note">市场价每层 15-30 元，无电梯是加价重灾区</div></div>';
+h+='<div class="item"><div class="i-row"><span>大件家电搬运（'+big+' 件）</span><span class="v">¥'+bigFee+'</span></div><div class="i-note">冰箱/洗衣机/钢琴等，每件 50-150；钢琴单独议价</div></div>';
+h+='<div class="item"><div class="i-row"><span>家具拆装</span><span class="v">¥'+disasmFee+'</span></div><div class="i-note">床 50-150、衣柜 100-300，拆+装分开算</div></div>';
+
+h+='<div class="tip"><b>常见加价陷阱（务必提前问清）</b>：<br>• <b>超时费</b>：基础价通常含 2 小时，超出按 80-150/小时<br>• <b>"东西比说的多"</b>：上门后说物品超出预估要加钱——<b>务必视频或照片提前报备</b><br>• <b>停车距离</b>：车停不到楼下要"搬运距离费"，每 10 米加钱<br>• <b>空调移机</b>：通常不含，200-400/台，需另找师傅<br>• <b>楼层费重复算</b>：出发+目的都要算，签合同要写清合计<br><br><b>避坑四步</b>：<br>1️⃣ 找 2-3 家报价对比，要求写<b>总价包干</b>而非"按实结算"<br>2️⃣ 合同写明：物品清单、车次、人工数、总价、超时费标准<br>3️⃣ 不要付定金超过 20%，货到楼下再付尾款<br>4️⃣ 贵重物品自己搬，别托运<br><br><b>省钱时机</b>：避开周末月末、月初（租房高峰），工作日上午最便宜，能省 20-30%。</div>';
+
+document.getElementById('result').innerHTML=h;
+document.getElementById('result').className='result show';
+}
+calc();
+</script>
+</body>
+</html>

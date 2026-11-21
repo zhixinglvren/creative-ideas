@@ -1,6 +1,15 @@
 {
   "ideas": [
     {
+      "id": "moving-cost",
+      "icon": "🚚",
+      "title": "搬家费用估算",
+      "tagline": "搬家报价300最后收1800？先算清该花多少钱",
+      "status": "live",
+      "category": "生活工具",
+      "demoUrl": "demo-moving-cost/"
+    },
+    {
       "id": "phone-resale",
       "icon": "📱",
       "title": "旧手机回收估价",
