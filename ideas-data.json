@@ -1,6 +1,15 @@
 {
   "ideas": [
     {
+      "id": "driving-school",
+      "icon": "🚗",
+      "title": "学车费用避坑",
+      "tagline": "报名3000拿证6000？隐性收费一次算清",
+      "status": "live",
+      "category": "生活工具",
+      "demoUrl": "demo-driving-school/"
+    },
+    {
       "id": "moving-cost",
       "icon": "🚚",
       "title": "搬家费用估算",

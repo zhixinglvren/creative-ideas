@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学车费用避坑 - Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#e3f2fd;color:#333;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:24px 0;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border-radius:16px;margin-bottom:16px}
+.header h1{font-size:22px;margin-bottom:4px}
+.header .sub{font-size:12px;opacity:.85;margin-top:4px;line-height:1.6}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:#666;margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:15px;outline:none}
+.field input:focus,.field select:focus{border-color:#1565c0}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+.result{display:none;margin-top:16px}
+.result.show{display:block;animation:fadeUp .4s}
+.sum-card{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px}
+.sum-card .label{font-size:12px;color:#666}
+.sum-card .big{font-size:30px;font-weight:800;color:#0d47a1;margin:4px 0}
+.sum-card .sub{font-size:11px;color:#888;line-height:1.6}
+.item{background:#fff;border-radius:12px;padding:13px;margin-bottom:8px;border-left:4px solid #1565c0}
+.item.warn{border-left-color:#ef6c00;background:#fff8e1}
+.item .i-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.item .i-row .v{font-weight:700;color:#ef6c00}
+.item .i-note{font-size:11px;color:#888;margin-top:4px;line-height:1.6}
+.tip{font-size:12px;color:#666;background:#f5f5f5;border-radius:10px;padding:12px;line-height:1.85}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;margin-top:8px;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.footer{text-align:center;padding:24px 0;font-size:11px;color:#bbb}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><h1>🚗 学车费用避坑</h1><div class="sub">报名 3000，拿证 6000？<br>隐性收费一次算清</div></div>
+
+<div class="card"><h3>📋 学车情况</h3>
+<div class="row2">
+<div class="field"><label>城市档位</label>
+<select id="city" onchange="calc()">
+<option value="t1">一线（北上广深）</option>
+<option value="t2" selected>新一线/二线</option>
+<option value="t3">三四线</option>
+</select></div>
+<div class="field"><label>班型报价（元）</label><input id="price" type="number" value="3800" min="1500" step="100" onchange="calc()"></div>
+</div>
+<div class="row2">
+<div class="field"><label>是否报"包过班"</label>
+<select id="vip" onchange="calc()"><option value="no" selected>否（普通班）</option><option value="yes">是</option></select></div>
+<div class="field"><label>你的时间安排</label>
+<select id="time" onchange="calc()">
+<option value="weekend">只能周末练</option>
+<option value="weekday" selected>工作日白天有空</option>
+</select></div>
+</div>
+</div>
+
+<button class="btn" onclick="calc()">💰 算真实总花费</button>
+
+<div class="result" id="result"></div>
+<div class="footer">学车费用避坑 · Demo · 各地价格差异大，以当地实际报价为准</div>
+</div>
+
+<script>
+function calc(){
+var city=document.getElementById('city').value;
+var price=parseFloat(document.getElementById('price').value)||0;
+var vip=document.getElementById('vip').value==='yes';
+var time=document.getElementById('time').value;
+
+// 各城市补考费、模拟费参考
+var cfg={
+t1:{retest:[200,300],mock:[200,300],extra:[100,150],exam:100},
+t2:{retest:[150,250],mock:[150,250],extra:[80,120],exam:80},
+t3:{retest:[100,200],mock:[100,200],extra:[60,100],exam:60]
+}[city];
+
+// 科目二、三各一次补考（多数人要补考一次以上）
+var retestCount=2;
+var retestLow=cfg.retest[0]*retestCount;
+var retestHigh=cfg.retest[1]*retestCount;
+
+// 模拟考（科目二三各一次）
+var mockLow=cfg.mock[0]*2;
+var mockHigh=cfg.mock[1]*2;
+
+// 加练（按 4 小时）
+var extraLow=cfg.extra[0]*4;
+var extraHigh=cfg.extra[1]*4;
+
+// 基础其他费用
+var misc=cfg.exam+50+60; // 考试费+体检+照片
+
+var totalLow=price+retestLow+mockLow+extraLow+misc;
+var totalHigh=price+retestHigh+mockHigh+extraHigh+misc;
+
+// VIP 加价
+if(vip){totalLow*=1.5;totalHigh*=1.8;}
+
+var hidden=totalLow-price;
+
+var h='';
+h+='<div class="sum-card"><div class="label">🚗 真实总花费估算</div><div class="big">¥'+Math.round(totalLow).toLocaleString()+'~'+Math.round(totalHigh).toLocaleString()+'</div><div class="sub">报名费 ¥'+price.toLocaleString()+' + 隐性支出约 ¥'+Math.round(hidden).toLocaleString()+'</div></div>';
+
+h+='<div class="item"><div class="i-row"><span>报名费（已报价格）</span><span>¥'+price.toLocaleString()+'</span></div><div class="i-note">通常含培训费和首次考试费，但不含补考</div></div>';
+h+='<div class="item warn"><div class="i-row"><span>补考费（按 2 次估算）</span><span class="v">¥'+retestLow+'-'+retestHigh+'</span></div><div class="i-note">科二科三各补一次很常见，每次 '+cfg.retest[0]+'-'+cfg.retest[1]+' 元；这是最大隐性支出</div></div>';
+h+='<div class="item warn"><div class="i-row"><span>模拟考费（科二科三各 1 次）</span><span class="v">¥'+mockLow+'-'+mockHigh+'</span></div><div class="i-note">用考场车练，'+cfg.mock[0]+'-'+cfg.mock[1]+' 元/次，教练常强烈建议</div></div>';
+h+='<div class="item warn"><div class="i-row"><span>加练费（按 4 小时）</span><span class="v">¥'+extraLow+'-'+extraHigh+'</span></div><div class="i-note">课时用完后的额外练车，'+cfg.extra[0]+'-'+cfg.extra[1]+' 元/小时</div></div>';
+h+='<div class="item"><div class="i-row"><span>考试费 + 体检 + 证件照</span><span>¥'+misc+'</span></div><div class="i-note">各地略有差异，一般 200 元内</div></div>';
+
+var tips='';
+if(vip){
+tips+='<b style="color:#c62828">⚠️ 关于"包过班"</b>：<br>• 法律上驾校不能承诺"包过"，交警部门也不认<br>• 所谓包过多是"含 X 次补考费"，超出照样加钱<br>• 加价 50-80% 但实际价值只有几次补考费，性价比低<br>• 真正的保障是"练够学时+好教练"，不是贵班型<br><br>';
+}
+if(time==='weekend'){
+tips+='<b style="color:#ef6c00">⚠️ 只能周末练的隐性成本</b>：周末学员多、排队久，练车时长往往不足，导致补考概率上升，补考费+加练费可能多花 1000+。若能偶尔请假半天拼工作日练车，反而更省。<br><br>';
+}
+
+tips+='<b>报名必问五个问题</b>：<br>1️⃣ 报价是否含考试费？补考怎么收费？<br>2️⃣ 总学时多少？用完再练怎么算钱？<br>3️⃣ 模拟考是否强制？自己约考场行不行？<br>4️⃣ 是否一人一车？几人一车轮流练？<br>5️⃣ 中途退学怎么退费（写进合同）<br><br><b>避坑要点</b>：<br>• 只签正规驾校，别信"私人教练带走车练"的便宜<br>• 合同写清补考费标准，别口头承诺<br>• 保留每次缴费凭证<br>• 警惕"低价引流+后期加价"，报价明显低于当地均价 30% 以上的多是套路<br>• 选教练比选驾校重要——问老学员推荐更靠谱';
+
+h+='<div class="tip">'+tips+'</div>';
+
+document.getElementById('result').innerHTML=h;
+document.getElementById('result').className='result show';
+}
+calc();
+</script>
+</body>
+</html>
